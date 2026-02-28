@@ -218,9 +218,6 @@
       width: 12%;
     }
 
-    .col-notes {
-      width: 20%;
-    }
 
     .col-trigger {
       width: 8%;
@@ -597,14 +594,13 @@
       html += '<th>#</th>';
       html += '<th>Query</th>';
       html += '<th>Category</th>';
-      html += '<th>Notes</th>';
       html += '<th>Trigger</th>';
       html += '<th></th>';
       html += '</tr></thead>';
       html += '<tbody>';
 
       if (items.length === 0) {
-        html += '<tr><td colspan="6" style="text-align:center; color:#b0aea5; padding:1.5rem;">No queries in this section</td></tr>';
+        html += '<tr><td colspan="5" style="text-align:center; color:#b0aea5; padding:1.5rem;">No queries in this section</td></tr>';
       }
 
       for (var d = 0; d < items.length; d++) {
@@ -622,7 +618,6 @@
         }
         html += '</td>';
         html += '<td class="col-category"><input type="text" class="category-input" placeholder="category" value="' + escapeAttr(item.category) + '" onchange="updateField(' + idx + ',\'category\',this.value); render();" oninput="autoSaveDebounced()"></td>';
-        html += '<td class="col-notes"><textarea class="notes-textarea" placeholder="notes..." onchange="updateField(' + idx + ',\'notes\',this.value)" oninput="autoSaveDebounced()">' + escapeHtml(item.notes) + '</textarea></td>';
         html += '<td class="col-trigger"><label class="toggle-switch"><input type="checkbox" ' + checked + ' onchange="updateField(' + idx + ',\'should_trigger\',this.checked); render();"><span class="toggle-slider"></span></label></td>';
         html += '<td class="col-actions"><button class="btn btn-danger" onclick="deleteQuery(' + idx + ')">Del</button></td>';
         html += '</tr>';
