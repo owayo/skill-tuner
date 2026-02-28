@@ -203,7 +203,7 @@
     }
 
     .col-num {
-      width: 3rem;
+      width: 2rem;
       text-align: center;
       color: #b0aea5;
       font-size: 0.82rem;
@@ -619,7 +619,7 @@
         html += '</td>';
         html += '<td class="col-category"><input type="text" class="category-input" placeholder="category" value="' + escapeAttr(item.category) + '" onchange="updateField(' + idx + ',\'category\',this.value); render();" oninput="autoSaveDebounced()"></td>';
         html += '<td class="col-trigger"><label class="toggle-switch"><input type="checkbox" ' + checked + ' onchange="updateField(' + idx + ',\'should_trigger\',this.checked); render();"><span class="toggle-slider"></span></label></td>';
-        html += '<td class="col-actions"><button class="btn btn-danger" onclick="deleteQuery(' + idx + ')">Del</button></td>';
+        html += '<td class="col-actions"><button class="btn btn-danger" onclick="deleteQuery(' + idx + ')">Delete</button></td>';
         html += '</tr>';
       }
 
