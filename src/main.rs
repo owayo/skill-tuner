@@ -123,16 +123,18 @@ fn cmd_bench(_skill_path: std::path::PathBuf, _evals_path: std::path::PathBuf) -
 const BUNDLED_SKILL_MD: &str = include_str!("../skills/SKILL.md");
 
 fn cmd_skill_install(agent: String) -> Result<()> {
-    if agent != "claude" {
-        anyhow::bail!(
-            "Unsupported agent: '{}'. Currently only 'claude' is supported.",
+    let agent_dir = match agent.as_str() {
+        "claude" => ".claude",
+        "codex" => ".codex",
+        _ => anyhow::bail!(
+            "Unsupported agent: '{}'. Supported agents: claude, codex",
             agent
-        );
-    }
+        ),
+    };
 
     let skills_dir = dirs::home_dir()
         .ok_or_else(|| anyhow::anyhow!("Cannot determine home directory"))?
-        .join(".claude")
+        .join(agent_dir)
         .join("skills")
         .join("skill-tuner");
 
@@ -149,8 +151,9 @@ fn cmd_skill_install(agent: String) -> Result<()> {
         println!("Installed: {}", skill_md_path.display());
     }
     println!(
-        "skill-tuner skill is now available in Claude Code.\n\
-         Try: \"eval set をレビューしたい\" or \"skill-tuner\""
+        "skill-tuner skill is now available in {}.\n\
+         Try: \"eval set をレビューしたい\" or \"skill-tuner\"",
+        agent
     );
 
     Ok(())
