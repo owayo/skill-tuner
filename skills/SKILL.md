@@ -97,6 +97,7 @@ Tell the user:
 - How many queries were generated (trigger / non-trigger breakdown)
 - Where the HTML was generated
 - That they can edit queries in the browser and export the updated eval set
+- **最後に必ず「エクスポートしたら教えてください」と伝える**
 
 ## Workflow: Quick List
 
