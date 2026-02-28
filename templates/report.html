@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Benchmark Report - {{SKILL_NAME}}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Lora', Georgia, serif;
+      background-color: #faf9f5;
+      color: #141413;
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: #141413;
+      margin-bottom: 0.25rem;
+    }
+
+    .subtitle {
+      color: #b0aea5;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+    }
+
+    .message-card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 2.5rem;
+      text-align: center;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      border-left: 4px solid #6a9bcc;
+    }
+
+    .message-card p {
+      font-size: 1.05rem;
+      color: #555;
+    }
+
+    .footer {
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e0dfdb;
+      text-align: center;
+      color: #b0aea5;
+      font-size: 0.82rem;
+      font-family: 'Poppins', sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Benchmark Report: {{SKILL_NAME}}</h1>
+    <p class="subtitle">Generated at {{GENERATED_AT}}</p>
+
+    <div class="message-card">
+      <p>Benchmark report will be generated here.</p>
+    </div>
+
+    <div class="footer">
+      skill-tuner benchmark report &middot; {{SKILL_NAME}}
+    </div>
+  </div>
+
+  <script>
+    var REPORT_DATA = {{REPORT_DATA}};
+    var SKILL_NAME = "{{SKILL_NAME}}";
+  </script>
+</body>
+</html>

@@ -1,8 +1,8 @@
+mod benchmark;
 mod cli;
-mod skill;
 mod eval;
 mod html;
-mod benchmark;
+mod skill;
 
 use anyhow::Result;
 use clap::Parser;
@@ -12,21 +12,17 @@ fn main() -> Result<()> {
     let cli = Cli::parse();
 
     match cli.command {
-        Commands::Review { skill, evals, output, open } => {
-            cmd_review(skill, evals, output, open)
-        }
-        Commands::Generate { skill, output } => {
-            cmd_generate(skill, output)
-        }
-        Commands::Validate { skill } => {
-            cmd_validate(skill)
-        }
-        Commands::Bench { skill, evals } => {
-            cmd_bench(skill, evals)
-        }
-        Commands::List => {
-            cmd_list()
-        }
+        Commands::Review {
+            skill,
+            evals,
+            output,
+            open,
+        } => cmd_review(skill, evals, output, open),
+        Commands::Generate { skill, output } => cmd_generate(skill, output),
+        Commands::Validate { skill } => cmd_validate(skill),
+        Commands::Bench { skill, evals } => cmd_bench(skill, evals),
+        Commands::List => cmd_list(),
+        Commands::SkillInstall { agent } => cmd_skill_install(agent),
     }
 }
 
@@ -39,19 +35,26 @@ fn cmd_review(
     let skill = skill::loader::load_skill(&skill_path)?;
 
     let eval_set = match evals_path {
-        Some(path) => Some(eval::store::load_eval_set(&path)?),
+        Some(path) => eval::store::load_eval_set(&path)?,
         None => {
             // Try default location: <skill_dir>/evals/evals.json
             let default_path = skill_path.join("evals").join("evals.json");
             if default_path.exists() {
-                Some(eval::store::load_eval_set(&default_path)?)
+                eval::store::load_eval_set(&default_path)?
             } else {
-                None
+                anyhow::bail!(
+                    "No eval set found for skill '{}'.\n\
+                     Provide one with --evals <path>, or use the skill-tuner skill in Claude Code\n\
+                     to auto-generate eval queries:\n\n\
+                     skill-tuner review --skill {} --evals <generated.json> --open",
+                    skill.frontmatter.name,
+                    skill_path.display()
+                );
             }
         }
     };
 
-    let html_content = html::review::generate_review_html(&skill, eval_set.as_ref())?;
+    let html_content = html::review::generate_review_html(&skill, &eval_set)?;
 
     let output = output_path.unwrap_or_else(|| {
         let filename = format!("skill-tuner-review-{}.html", skill.frontmatter.name);
@@ -72,9 +75,10 @@ fn cmd_generate(
     _skill_path: std::path::PathBuf,
     _output_path: Option<std::path::PathBuf>,
 ) -> Result<()> {
-    eprintln!("generate command is not yet implemented.");
-    eprintln!("This will auto-generate eval set queries from SKILL.md description.");
-    std::process::exit(1);
+    anyhow::bail!(
+        "Local eval set generation is not supported.\n\
+         Use the skill-tuner skill in Claude Code to generate eval queries."
+    )
 }
 
 fn cmd_validate(skill_path: std::path::PathBuf) -> Result<()> {
@@ -96,7 +100,10 @@ fn cmd_validate(skill_path: std::path::PathBuf) -> Result<()> {
     }
 
     if result.errors.is_empty() && result.warnings.is_empty() {
-        println!("✓ Skill '{}' passed all validations.", skill.frontmatter.name);
+        println!(
+            "✓ Skill '{}' passed all validations.",
+            skill.frontmatter.name
+        );
     }
 
     if !result.errors.is_empty() {
@@ -106,13 +113,47 @@ fn cmd_validate(skill_path: std::path::PathBuf) -> Result<()> {
     Ok(())
 }
 
-fn cmd_bench(
-    _skill_path: std::path::PathBuf,
-    _evals_path: std::path::PathBuf,
-) -> Result<()> {
-    eprintln!("bench command is not yet implemented.");
-    eprintln!("This will run with/without skill benchmarks on eval set queries.");
-    std::process::exit(1);
+fn cmd_bench(_skill_path: std::path::PathBuf, _evals_path: std::path::PathBuf) -> Result<()> {
+    anyhow::bail!(
+        "bench command is not yet implemented.\n\
+         This will run with/without skill benchmarks on eval set queries."
+    )
+}
+
+const BUNDLED_SKILL_MD: &str = include_str!("../skills/SKILL.md");
+
+fn cmd_skill_install(agent: String) -> Result<()> {
+    if agent != "claude" {
+        anyhow::bail!(
+            "Unsupported agent: '{}'. Currently only 'claude' is supported.",
+            agent
+        );
+    }
+
+    let skills_dir = dirs::home_dir()
+        .ok_or_else(|| anyhow::anyhow!("Cannot determine home directory"))?
+        .join(".claude")
+        .join("skills")
+        .join("skill-tuner");
+
+    std::fs::create_dir_all(&skills_dir)?;
+
+    let skill_md_path = skills_dir.join("SKILL.md");
+    let exists = skill_md_path.exists();
+
+    std::fs::write(&skill_md_path, BUNDLED_SKILL_MD)?;
+
+    if exists {
+        println!("Updated: {}", skill_md_path.display());
+    } else {
+        println!("Installed: {}", skill_md_path.display());
+    }
+    println!(
+        "skill-tuner skill is now available in Claude Code.\n\
+         Try: \"eval set をレビューしたい\" or \"skill-tuner\""
+    );
+
+    Ok(())
 }
 
 fn cmd_list() -> Result<()> {
@@ -126,7 +167,7 @@ fn cmd_list() -> Result<()> {
         return Ok(());
     }
 
-    println!("{:<24} {:<8} {}", "Name", "Evals", "Path");
+    println!("{:<24} {:<8} Path", "Name", "Evals");
     println!("{}", "-".repeat(72));
 
     let mut entries: Vec<_> = std::fs::read_dir(&skills_dir)?
@@ -144,7 +185,6 @@ fn cmd_list() -> Result<()> {
 
         let name = entry.file_name().to_string_lossy().to_string();
 
-        // Count eval files
         let evals_dir = path.join("evals");
         let eval_count = if evals_dir.exists() {
             std::fs::read_dir(&evals_dir)

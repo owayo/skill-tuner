@@ -6,11 +6,11 @@ description = "Claude Code skill evaluation and tuning CLI tool"
 license = "MIT"
 
 [dependencies]
-anyhow = "1"
-clap = { version = "4", features = ["derive"] }
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-serde_yaml = "0.9"
+anyhow = "1.0.102"
+clap = { version = "4.5.60", features = ["derive"] }
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.149"
+serde_yaml = "0.9.33"
 dirs = "6"
-open = "5"
-chrono = { version = "0.4", features = ["serde"] }
+open = "5.3.3"
+chrono = { version = "0.4.44", features = ["serde"] }

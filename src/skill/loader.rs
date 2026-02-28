@@ -7,14 +7,17 @@ pub struct SkillFrontmatter {
     pub name: String,
     pub description: String,
     #[serde(default)]
+    #[allow(dead_code)]
     pub allowed_tools: Option<Vec<String>>,
     #[serde(default)]
+    #[allow(dead_code)]
     pub argument_hint: Option<String>,
 }
 
 #[derive(Debug)]
 pub struct Skill {
     pub frontmatter: SkillFrontmatter,
+    #[allow(dead_code)]
     pub body: String,
     pub path: std::path::PathBuf,
 }

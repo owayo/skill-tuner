@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eval Set Review - {{SKILL_NAME}}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Lora', Georgia, serif;
+      background-color: #faf9f5;
+      color: #141413;
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    h1, h2, h3, h4, button, .btn, label, th, .section-header, .stat-label {
+      font-family: 'Poppins', sans-serif;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: #141413;
+      margin-bottom: 0.25rem;
+    }
+
+    .subtitle {
+      color: #b0aea5;
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .description {
+      color: #555;
+      font-size: 1rem;
+      margin-bottom: 2rem;
+      padding: 1rem 1.25rem;
+      background: #fff;
+      border-left: 4px solid #6a9bcc;
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.55rem 1.1rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background-color: #d97757;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background-color: #c4663f;
+    }
+
+    .btn-secondary {
+      background-color: #6a9bcc;
+      color: #fff;
+    }
+
+    .btn-secondary:hover {
+      background-color: #5889b8;
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      color: #141413;
+      border: 1.5px solid #b0aea5;
+    }
+
+    .btn-outline:hover {
+      border-color: #141413;
+      background-color: rgba(0, 0, 0, 0.03);
+    }
+
+    .btn-danger {
+      background-color: transparent;
+      color: #c0392b;
+      border: 1.5px solid #c0392b;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.78rem;
+    }
+
+    .btn-danger:hover {
+      background-color: #c0392b;
+      color: #fff;
+    }
+
+    .toolbar-spacer {
+      flex: 1;
+    }
+
+    .save-indicator {
+      font-size: 0.8rem;
+      color: #b0aea5;
+      font-style: italic;
+      transition: opacity 0.3s;
+    }
+
+    /* Section headers */
+    .section-header {
+      font-size: 1.1rem;
+      font-weight: 600;
+      padding: 0.75rem 1rem;
+      margin-top: 2rem;
+      margin-bottom: 0;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .section-header-trigger {
+      background-color: #e8f5e9;
+      color: #2e7d32;
+      border-bottom: 2px solid #a5d6a7;
+    }
+
+    .section-header-no-trigger {
+      background-color: #fce4ec;
+      color: #c62828;
+      border-bottom: 2px solid #ef9a9a;
+    }
+
+    /* Table */
+    .query-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin-bottom: 0.5rem;
+      background: #fff;
+      border-radius: 0 0 8px 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    .query-table + .section-header {
+      margin-top: 2.5rem;
+    }
+
+    .query-table th {
+      background-color: #141413;
+      color: #faf9f5;
+      font-weight: 500;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.7rem 0.75rem;
+      text-align: left;
+    }
+
+    .query-table th:first-child {
+      width: 3rem;
+      text-align: center;
+    }
+
+    .query-table td {
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid #eee;
+      vertical-align: top;
+      font-size: 0.92rem;
+    }
+
+    .query-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .query-table tr:hover td {
+      background-color: #f5f4f0;
+    }
+
+    .col-num {
+      width: 3rem;
+      text-align: center;
+      color: #b0aea5;
+      font-size: 0.82rem;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .col-query {
+      width: 45%;
+    }
+
+    .col-category {
+      width: 12%;
+    }
+
+    .col-notes {
+      width: 20%;
+    }
+
+    .col-trigger {
+      width: 8%;
+      text-align: center;
+    }
+
+    .col-actions {
+      width: 6%;
+      text-align: center;
+    }
+
+    /* Form elements */
+    .query-textarea {
+      width: 100%;
+      min-height: 3rem;
+      padding: 0.4rem 0.5rem;
+      font-family: 'Lora', Georgia, serif;
+      font-size: 0.9rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      resize: vertical;
+      background: #faf9f5;
+      color: #141413;
+      transition: border-color 0.15s;
+    }
+
+    .query-textarea:focus {
+      outline: none;
+      border-color: #6a9bcc;
+      box-shadow: 0 0 0 2px rgba(106, 155, 204, 0.15);
+    }
+
+    .category-input {
+      width: 100%;
+      padding: 0.35rem 0.5rem;
+      font-family: 'Lora', Georgia, serif;
+      font-size: 0.82rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      background: #faf9f5;
+      color: #141413;
+    }
+
+    .category-input:focus {
+      outline: none;
+      border-color: #6a9bcc;
+      box-shadow: 0 0 0 2px rgba(106, 155, 204, 0.15);
+    }
+
+    .notes-textarea {
+      width: 100%;
+      min-height: 2.2rem;
+      padding: 0.3rem 0.5rem;
+      font-family: 'Lora', Georgia, serif;
+      font-size: 0.82rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      resize: vertical;
+      background: #faf9f5;
+      color: #777;
+    }
+
+    .notes-textarea:focus {
+      outline: none;
+      border-color: #6a9bcc;
+      box-shadow: 0 0 0 2px rgba(106, 155, 204, 0.15);
+    }
+
+    /* Category badge */
+    .category-badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      font-size: 0.72rem;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 500;
+      border-radius: 99px;
+      white-space: nowrap;
+      margin-top: 0.3rem;
+    }
+
+    /* Toggle switch */
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 22px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: 0.2s;
+      border-radius: 22px;
+    }
+
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #fff;
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background-color: #2e7d32;
+    }
+
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(20px);
+    }
+
+    /* Statistics */
+    .statistics {
+      margin-top: 3rem;
+      padding: 1.5rem;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    .statistics h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: #141413;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: #faf9f5;
+      border-radius: 6px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: #d97757;
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: #b0aea5;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 0.2rem;
+    }
+
+    .stat-card.trigger .stat-value {
+      color: #2e7d32;
+    }
+
+    .stat-card.no-trigger .stat-value {
+      color: #c62828;
+    }
+
+    .category-breakdown h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      color: #141413;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .category-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .category-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.75rem;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      border-radius: 99px;
+      background: #eee;
+      color: #333;
+    }
+
+    .category-chip .chip-count {
+      background: rgba(0, 0, 0, 0.1);
+      padding: 0.1rem 0.4rem;
+      border-radius: 99px;
+      font-size: 0.72rem;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e0dfdb;
+      text-align: center;
+      color: #b0aea5;
+      font-size: 0.82rem;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    /* Hidden file input */
+    .hidden-input {
+      display: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .toolbar-spacer {
+        display: none;
+      }
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Eval Set Review &mdash; {{SKILL_NAME}}</h1>
+    <p class="subtitle">Generated at {{GENERATED_AT}}</p>
+    <div class="description">{{SKILL_DESCRIPTION}}</div>
+
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="addQuery(true)">+ Add Trigger Query</button>
+      <button class="btn btn-secondary" onclick="addQuery(false)">+ Add Non-Trigger Query</button>
+      <button class="btn btn-outline" onclick="importJSON()">Import JSON</button>
+      <input type="file" id="importFile" class="hidden-input" accept=".json,application/json" onchange="handleImport(event)">
+      <div class="toolbar-spacer"></div>
+      <span id="saveIndicator" class="save-indicator"></span>
+      <button class="btn btn-primary" onclick="exportJSON()">Export JSON</button>
+    </div>
+
+    <div id="queryContainer"></div>
+
+    <div class="statistics" id="statistics">
+      <h2>Statistics</h2>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="category-breakdown">
+        <h3>Category Breakdown</h3>
+        <div class="category-list" id="categoryList"></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      skill-tuner eval review &middot; {{SKILL_NAME}}
+    </div>
+  </div>
+
+  <script>
+    // --- Data Initialization ---
+    const EVAL_DATA = {{EVAL_DATA}};
+    const SKILL_NAME = "{{SKILL_NAME}}";
+    const SKILL_DESCRIPTION = "{{SKILL_DESCRIPTION}}";
+    const STORAGE_KEY = "skill-tuner-" + SKILL_NAME;
+
+    // Category color palette (deterministic mapping)
+    const CATEGORY_COLORS = [
+      { bg: '#fce4ec', text: '#c62828' },
+      { bg: '#e3f2fd', text: '#1565c0' },
+      { bg: '#e8f5e9', text: '#2e7d32' },
+      { bg: '#fff3e0', text: '#e65100' },
+      { bg: '#f3e5f5', text: '#6a1b9a' },
+      { bg: '#e0f7fa', text: '#00695c' },
+      { bg: '#fff9c4', text: '#f57f17' },
+      { bg: '#efebe9', text: '#4e342e' },
+      { bg: '#e8eaf6', text: '#283593' },
+      { bg: '#fbe9e7', text: '#bf360c' }
+    ];
+
+    var queries = [];
+
+    function getCategoryColor(category) {
+      if (!category) return { bg: '#eee', text: '#555' };
+      var hash = 0;
+      for (var i = 0; i < category.length; i++) {
+        hash = category.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      var idx = Math.abs(hash) % CATEGORY_COLORS.length;
+      return CATEGORY_COLORS[idx];
+    }
+
+    function init() {
+      // Check localStorage for saved data
+      try {
+        var saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          var parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.queries) && parsed.queries.length > 0) {
+            queries = parsed.queries.map(normalizeQuery);
+            render();
+            showSaveIndicator('Restored from local save');
+            return;
+          }
+        }
+      } catch (e) {
+        // Ignore parse errors, fall through to EVAL_DATA
+      }
+
+      // Use embedded eval data
+      queries = EVAL_DATA.map(normalizeQuery);
+      render();
+    }
+
+    function normalizeQuery(q) {
+      return {
+        query: q.query || '',
+        category: q.category || '',
+        notes: q.notes || '',
+        should_trigger: q.should_trigger !== undefined ? q.should_trigger : true
+      };
+    }
+
+    // --- Rendering ---
+    function render() {
+      var container = document.getElementById('queryContainer');
+      var triggerQueries = [];
+      var noTriggerQueries = [];
+
+      for (var i = 0; i < queries.length; i++) {
+        var item = { query: queries[i].query, category: queries[i].category, notes: queries[i].notes, should_trigger: queries[i].should_trigger, idx: i };
+        if (queries[i].should_trigger) {
+          triggerQueries.push(item);
+        } else {
+          noTriggerQueries.push(item);
+        }
+      }
+
+      var html = '';
+
+      // Should Trigger section
+      html += '<div class="section-header section-header-trigger">Should Trigger (' + triggerQueries.length + ')</div>';
+      html += buildTable(triggerQueries);
+
+      // Should NOT Trigger section
+      html += '<div class="section-header section-header-no-trigger">Should NOT Trigger (' + noTriggerQueries.length + ')</div>';
+      html += buildTable(noTriggerQueries);
+
+      container.innerHTML = html;
+      updateStatistics();
+    }
+
+    function buildTable(items) {
+      var html = '<table class="query-table">';
+      html += '<thead><tr>';
+      html += '<th>#</th>';
+      html += '<th>Query</th>';
+      html += '<th>Category</th>';
+      html += '<th>Notes</th>';
+      html += '<th>Trigger</th>';
+      html += '<th></th>';
+      html += '</tr></thead>';
+      html += '<tbody>';
+
+      if (items.length === 0) {
+        html += '<tr><td colspan="6" style="text-align:center; color:#b0aea5; padding:1.5rem;">No queries in this section</td></tr>';
+      }
+
+      for (var d = 0; d < items.length; d++) {
+        var item = items[d];
+        var idx = item.idx;
+        var catColor = getCategoryColor(item.category);
+        var checked = item.should_trigger ? 'checked' : '';
+
+        html += '<tr>';
+        html += '<td class="col-num">' + (d + 1) + '</td>';
+        html += '<td class="col-query">';
+        html += '<textarea class="query-textarea" data-idx="' + idx + '" data-field="query" onchange="updateField(' + idx + ',\'query\',this.value)" oninput="autoSaveDebounced()">' + escapeHtml(item.query) + '</textarea>';
+        if (item.category) {
+          html += '<span class="category-badge" style="background:' + catColor.bg + '; color:' + catColor.text + ';">' + escapeHtml(item.category) + '</span>';
+        }
+        html += '</td>';
+        html += '<td class="col-category"><input type="text" class="category-input" placeholder="category" value="' + escapeAttr(item.category) + '" onchange="updateField(' + idx + ',\'category\',this.value); render();" oninput="autoSaveDebounced()"></td>';
+        html += '<td class="col-notes"><textarea class="notes-textarea" placeholder="notes..." onchange="updateField(' + idx + ',\'notes\',this.value)" oninput="autoSaveDebounced()">' + escapeHtml(item.notes) + '</textarea></td>';
+        html += '<td class="col-trigger"><label class="toggle-switch"><input type="checkbox" ' + checked + ' onchange="updateField(' + idx + ',\'should_trigger\',this.checked); render();"><span class="toggle-slider"></span></label></td>';
+        html += '<td class="col-actions"><button class="btn btn-danger" onclick="deleteQuery(' + idx + ')">Del</button></td>';
+        html += '</tr>';
+      }
+
+      html += '</tbody></table>';
+      return html;
+    }
+
+    // --- Statistics ---
+    function updateStatistics() {
+      var total = queries.length;
+      var triggerCount = 0;
+      for (var i = 0; i < queries.length; i++) {
+        if (queries[i].should_trigger) triggerCount++;
+      }
+      var noTriggerCount = total - triggerCount;
+      var triggerPct = total > 0 ? Math.round((triggerCount / total) * 100) : 0;
+      var noTriggerPct = total > 0 ? Math.round((noTriggerCount / total) * 100) : 0;
+
+      var statsGrid = document.getElementById('statsGrid');
+      statsGrid.innerHTML =
+        '<div class="stat-card">' +
+          '<div class="stat-value">' + total + '</div>' +
+          '<div class="stat-label">Total Queries</div>' +
+        '</div>' +
+        '<div class="stat-card trigger">' +
+          '<div class="stat-value">' + triggerCount + '</div>' +
+          '<div class="stat-label">Should Trigger (' + triggerPct + '%)</div>' +
+        '</div>' +
+        '<div class="stat-card no-trigger">' +
+          '<div class="stat-value">' + noTriggerCount + '</div>' +
+          '<div class="stat-label">Should NOT Trigger (' + noTriggerPct + '%)</div>' +
+        '</div>';
+
+      // Category breakdown
+      var catMap = {};
+      for (var j = 0; j < queries.length; j++) {
+        var cat = queries[j].category || '(uncategorized)';
+        catMap[cat] = (catMap[cat] || 0) + 1;
+      }
+
+      var catList = document.getElementById('categoryList');
+      var sortedCats = [];
+      for (var key in catMap) {
+        if (catMap.hasOwnProperty(key)) {
+          sortedCats.push([key, catMap[key]]);
+        }
+      }
+      sortedCats.sort(function(a, b) { return b[1] - a[1]; });
+
+      if (sortedCats.length === 0) {
+        catList.innerHTML = '<span style="color:#b0aea5; font-size:0.85rem;">No queries yet</span>';
+        return;
+      }
+
+      var chipsHtml = '';
+      for (var k = 0; k < sortedCats.length; k++) {
+        var catName = sortedCats[k][0];
+        var catCount = sortedCats[k][1];
+        var color = getCategoryColor(catName === '(uncategorized)' ? '' : catName);
+        chipsHtml += '<span class="category-chip" style="background:' + color.bg + '; color:' + color.text + ';">' + escapeHtml(catName) + ' <span class="chip-count">' + catCount + '</span></span>';
+      }
+      catList.innerHTML = chipsHtml;
+    }
+
+    // --- Actions ---
+    function addQuery(shouldTrigger) {
+      queries.push({
+        query: '',
+        category: '',
+        notes: '',
+        should_trigger: shouldTrigger
+      });
+      saveToLocalStorage();
+      render();
+      // Scroll to the relevant section
+      setTimeout(function() {
+        var tables = document.querySelectorAll('.query-table');
+        var targetTable = shouldTrigger ? tables[0] : tables[1];
+        if (targetTable) {
+          var rows = targetTable.querySelectorAll('tbody tr');
+          var lastRow = rows[rows.length - 1];
+          if (lastRow) lastRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 50);
+    }
+
+    function deleteQuery(idx) {
+      if (confirm('Delete this query?')) {
+        queries.splice(idx, 1);
+        saveToLocalStorage();
+        render();
+      }
+    }
+
+    function updateField(idx, field, value) {
+      if (queries[idx]) {
+        queries[idx][field] = value;
+        saveToLocalStorage();
+      }
+    }
+
+    // --- Auto-save ---
+    var saveTimeout = null;
+
+    function autoSaveDebounced() {
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(function() {
+        saveToLocalStorage();
+      }, 500);
+    }
+
+    function saveToLocalStorage() {
+      var data = {
+        skill_name: SKILL_NAME,
+        saved_at: new Date().toISOString(),
+        queries: queries
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        showSaveIndicator('Auto-saved');
+      } catch (e) {
+        showSaveIndicator('Save failed');
+      }
+    }
+
+    function showSaveIndicator(msg) {
+      var el = document.getElementById('saveIndicator');
+      el.textContent = msg + ' \u2022 ' + new Date().toLocaleTimeString();
+      el.style.opacity = '1';
+      setTimeout(function() { el.style.opacity = '0.6'; }, 2000);
+    }
+
+    // --- Import / Export ---
+    function importJSON() {
+      document.getElementById('importFile').click();
+    }
+
+    function handleImport(event) {
+      var file = event.target.files[0];
+      if (!file) return;
+
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          var data = JSON.parse(e.target.result);
+          var imported = [];
+
+          if (Array.isArray(data)) {
+            imported = data;
+          } else if (data.queries && Array.isArray(data.queries)) {
+            imported = data.queries;
+          } else {
+            alert('Invalid JSON format. Expected an array of queries or an object with a "queries" array.');
+            return;
+          }
+
+          queries = imported.map(normalizeQuery);
+          saveToLocalStorage();
+          render();
+          showSaveIndicator('Imported ' + queries.length + ' queries');
+        } catch (err) {
+          alert('Failed to parse JSON file: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+      // Reset file input so same file can be re-imported
+      event.target.value = '';
+    }
+
+    function exportJSON() {
+      var data = {
+        skill_name: SKILL_NAME,
+        description: SKILL_DESCRIPTION,
+        version: "1.0",
+        exported_at: new Date().toISOString(),
+        queries: queries.map(function(q) {
+          return {
+            query: q.query,
+            category: q.category,
+            notes: q.notes,
+            should_trigger: q.should_trigger
+          };
+        })
+      };
+
+      var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'eval_' + SKILL_NAME.replace(/[^a-zA-Z0-9_-]/g, '_') + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // --- Utilities ---
+    function escapeHtml(str) {
+      var div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function escapeAttr(str) {
+      return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // --- Initialize ---
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

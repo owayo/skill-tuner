@@ -64,4 +64,10 @@ pub enum Commands {
 
     /// List installed skills
     List,
+
+    /// Install skill-tuner skill into a CLI agent
+    SkillInstall {
+        /// Target agent (currently only "claude" is supported)
+        agent: String,
+    },
 }
