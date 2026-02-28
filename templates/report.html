@@ -1,90 +1,155 @@
 <!DOCTYPE html>
-<html lang="en" translate="no">
+<html lang="ja" translate="no">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google" content="notranslate">
-  <title>Benchmark Report - {{SKILL_NAME}}</title>
+  <title>Bench Report - {{SKILL_NAME}}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
   <style>
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Lora', Georgia, serif; background-color: #faf9f5; color: #141413; line-height: 1.6; padding: 2rem 1rem; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    h1 { font-family: 'Poppins', sans-serif; font-size: 1.75rem; font-weight: 600; margin-bottom: 0.25rem; }
+    h2 { font-family: 'Poppins', sans-serif; font-size: 1.2rem; font-weight: 600; margin-bottom: 1rem; }
+    .subtitle { color: #b0aea5; font-family: 'Poppins', sans-serif; font-size: 0.95rem; margin-bottom: 2rem; }
 
-    body {
-      font-family: 'Lora', Georgia, serif;
-      background-color: #faf9f5;
-      color: #141413;
-      line-height: 1.6;
-      padding: 2rem 1rem;
-    }
+    /* Score */
+    .score-section { display: flex; gap: 1.5rem; margin-bottom: 2rem; flex-wrap: wrap; }
+    .score-card { background: #fff; border-radius: 8px; padding: 1.5rem 2rem; box-shadow: 0 1px 4px rgba(0,0,0,0.06); flex: 1; min-width: 140px; text-align: center; }
+    .score-card .label { font-family: 'Poppins', sans-serif; font-size: 0.8rem; color: #b0aea5; text-transform: uppercase; margin-bottom: 0.5rem; }
+    .score-card .value { font-family: 'Poppins', sans-serif; font-size: 2rem; font-weight: 600; }
+    .score-card .value.pass { color: #2e7d32; }
+    .score-card .value.fail { color: #c62828; }
+    .score-card .value.neutral { color: #141413; }
 
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-    }
+    /* Confusion matrix */
+    .matrix-section { background: #fff; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 2rem; }
+    .matrix { display: grid; grid-template-columns: auto 1fr 1fr; gap: 0; font-family: 'Poppins', sans-serif; font-size: 0.9rem; max-width: 400px; }
+    .matrix .header { background: #333; color: #fff; padding: 0.5rem 1rem; text-align: center; font-weight: 500; }
+    .matrix .row-label { background: #333; color: #fff; padding: 0.5rem 1rem; font-weight: 500; }
+    .matrix .cell { padding: 0.75rem 1rem; text-align: center; border: 1px solid #e0dfdb; font-weight: 600; }
+    .cell.tp { background: #e8f5e9; color: #2e7d32; }
+    .cell.tn { background: #e8f5e9; color: #2e7d32; }
+    .cell.fp { background: #fce4ec; color: #c62828; }
+    .cell.fn { background: #fce4ec; color: #c62828; }
 
-    h1 {
-      font-family: 'Poppins', sans-serif;
-      font-size: 1.75rem;
-      font-weight: 600;
-      color: #141413;
-      margin-bottom: 0.25rem;
-    }
+    /* Results table */
+    .results-section { background: #fff; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 2rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    thead th { background: #333; color: #fff; padding: 0.6rem 0.75rem; text-align: left; font-family: 'Poppins', sans-serif; font-size: 0.8rem; text-transform: uppercase; }
+    tbody td { padding: 0.6rem 0.75rem; border-bottom: 1px solid #f0efeb; vertical-align: top; }
+    tbody tr:hover { background: #f5f4f0; }
+    .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.78rem; font-family: 'Poppins', sans-serif; font-weight: 500; }
+    .badge-pass { background: #e8f5e9; color: #2e7d32; }
+    .badge-fail { background: #fce4ec; color: #c62828; }
+    .badge-trigger { background: #e3f2fd; color: #1565c0; }
+    .badge-no-trigger { background: #f3e5f5; color: #6a1b9a; }
+    .query-text { max-width: 500px; word-break: break-word; }
+    .reasoning { font-size: 0.82rem; color: #888; margin-top: 0.25rem; }
+    .col-id { width: 2.5em; text-align: center; }
 
-    .subtitle {
-      color: #b0aea5;
-      font-family: 'Poppins', sans-serif;
-      font-size: 0.95rem;
-      margin-bottom: 2rem;
-    }
+    /* Failures */
+    .failures-section { background: #fff; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 2rem; border-left: 4px solid #c62828; }
 
-    .message-card {
-      background: #fff;
-      border-radius: 8px;
-      padding: 2.5rem;
-      text-align: center;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
-      border-left: 4px solid #6a9bcc;
-    }
-
-    .message-card p {
-      font-size: 1.05rem;
-      color: #555;
-    }
-
-    .footer {
-      margin-top: 2.5rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid #e0dfdb;
-      text-align: center;
-      color: #b0aea5;
-      font-size: 0.82rem;
-      font-family: 'Poppins', sans-serif;
-    }
+    .footer { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #e0dfdb; text-align: center; color: #b0aea5; font-size: 0.82rem; font-family: 'Poppins', sans-serif; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Benchmark Report: {{SKILL_NAME}}</h1>
+    <h1>Bench Report &mdash; {{SKILL_NAME}}</h1>
     <p class="subtitle">Generated at {{GENERATED_AT}}</p>
 
-    <div class="message-card">
-      <p>Benchmark report will be generated here.</p>
-    </div>
+    <div id="scoreSection" class="score-section"></div>
+    <div id="matrixSection" class="matrix-section" style="display:none;"></div>
+    <div id="failuresSection" class="failures-section" style="display:none;"></div>
+    <div id="resultsSection" class="results-section"></div>
 
     <div class="footer">
-      skill-tuner benchmark report &middot; {{SKILL_NAME}}
+      skill-tuner bench report &middot; {{SKILL_NAME}}
     </div>
   </div>
 
   <script>
-    var REPORT_DATA = {{REPORT_DATA}};
-    var SKILL_NAME = "{{SKILL_NAME}}";
+    var RESULTS = {{RESULTS_DATA}};
+    var SUMMARY = {{SUMMARY_DATA}};
+
+    function escapeHtml(s) {
+      var d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    function renderScore() {
+      var el = document.getElementById('scoreSection');
+      var accPct = Math.round(SUMMARY.accuracy * 100);
+      var accClass = accPct >= 90 ? 'pass' : accPct >= 70 ? 'neutral' : 'fail';
+      el.innerHTML =
+        '<div class="score-card"><div class="label">Accuracy</div><div class="value ' + accClass + '">' + accPct + '%</div></div>' +
+        '<div class="score-card"><div class="label">Total</div><div class="value neutral">' + SUMMARY.total + '</div></div>' +
+        '<div class="score-card"><div class="label">Passed</div><div class="value pass">' + SUMMARY.passed + '</div></div>' +
+        '<div class="score-card"><div class="label">Failed</div><div class="value ' + (SUMMARY.failed > 0 ? 'fail' : 'pass') + '">' + SUMMARY.failed + '</div></div>';
+    }
+
+    function renderMatrix() {
+      var el = document.getElementById('matrixSection');
+      el.style.display = 'block';
+      el.innerHTML =
+        '<h2>Confusion Matrix</h2>' +
+        '<div class="matrix">' +
+        '<div class="header"></div><div class="header">Actual: Trigger</div><div class="header">Actual: No Trigger</div>' +
+        '<div class="row-label">Expected: Trigger</div><div class="cell tp">TP: ' + SUMMARY.true_positive + '</div><div class="cell fn">FN: ' + SUMMARY.false_negative + '</div>' +
+        '<div class="row-label">Expected: No Trigger</div><div class="cell fp">FP: ' + SUMMARY.false_positive + '</div><div class="cell tn">TN: ' + SUMMARY.true_negative + '</div>' +
+        '</div>';
+    }
+
+    function renderFailures() {
+      if (SUMMARY.failures.length === 0) return;
+      var el = document.getElementById('failuresSection');
+      el.style.display = 'block';
+      var html = '<h2>Failures (' + SUMMARY.failures.length + ')</h2>';
+      html += '<table><thead><tr><th class="col-id">#</th><th>Query</th><th>Expected</th><th>Actual</th><th>Reasoning</th></tr></thead><tbody>';
+      for (var i = 0; i < SUMMARY.failures.length; i++) {
+        var f = SUMMARY.failures[i];
+        html += '<tr>';
+        html += '<td class="col-id">' + f.id + '</td>';
+        html += '<td class="query-text">' + escapeHtml(f.query) + '</td>';
+        html += '<td><span class="badge ' + (f.expected ? 'badge-trigger' : 'badge-no-trigger') + '">' + (f.expected ? 'trigger' : 'no trigger') + '</span></td>';
+        html += '<td><span class="badge ' + (f.actual ? 'badge-trigger' : 'badge-no-trigger') + '">' + (f.actual ? 'trigger' : 'no trigger') + '</span></td>';
+        html += '<td>' + (f.reasoning ? escapeHtml(f.reasoning) : '-') + '</td>';
+        html += '</tr>';
+      }
+      html += '</tbody></table>';
+      el.innerHTML = html;
+    }
+
+    function renderResults() {
+      var el = document.getElementById('resultsSection');
+      var html = '<h2>All Results (' + RESULTS.length + ')</h2>';
+      html += '<table><thead><tr><th class="col-id">#</th><th>Query</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead><tbody>';
+      for (var i = 0; i < RESULTS.length; i++) {
+        var r = RESULTS[i];
+        var pass = r.should_trigger === r.actual_trigger;
+        html += '<tr>';
+        html += '<td class="col-id">' + r.id + '</td>';
+        html += '<td class="query-text">' + escapeHtml(r.query);
+        if (r.reasoning) html += '<div class="reasoning">' + escapeHtml(r.reasoning) + '</div>';
+        html += '</td>';
+        html += '<td><span class="badge ' + (r.should_trigger ? 'badge-trigger' : 'badge-no-trigger') + '">' + (r.should_trigger ? 'trigger' : 'no trigger') + '</span></td>';
+        html += '<td><span class="badge ' + (r.actual_trigger ? 'badge-trigger' : 'badge-no-trigger') + '">' + (r.actual_trigger ? 'trigger' : 'no trigger') + '</span></td>';
+        html += '<td><span class="badge ' + (pass ? 'badge-pass' : 'badge-fail') + '">' + (pass ? 'PASS' : 'FAIL') + '</span></td>';
+        html += '</tr>';
+      }
+      html += '</tbody></table>';
+      el.innerHTML = html;
+    }
+
+    renderScore();
+    renderMatrix();
+    renderFailures();
+    renderResults();
   </script>
 </body>
 </html>

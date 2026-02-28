@@ -20,7 +20,12 @@ fn main() -> Result<()> {
         } => cmd_review(skill, evals, output, open),
         Commands::Generate { skill, output } => cmd_generate(skill, output),
         Commands::Validate { skill } => cmd_validate(skill),
-        Commands::Bench { skill, evals } => cmd_bench(skill, evals),
+        Commands::Bench {
+            skill,
+            results,
+            output,
+            open,
+        } => cmd_bench(skill, results, output, open),
         Commands::List => cmd_list(),
         Commands::SkillInstall { agent } => cmd_skill_install(agent),
     }
@@ -113,11 +118,57 @@ fn cmd_validate(skill_path: std::path::PathBuf) -> Result<()> {
     Ok(())
 }
 
-fn cmd_bench(_skill_path: std::path::PathBuf, _evals_path: std::path::PathBuf) -> Result<()> {
-    anyhow::bail!(
-        "bench command is not yet implemented.\n\
-         This will run with/without skill benchmarks on eval set queries."
-    )
+fn cmd_bench(
+    skill_path: std::path::PathBuf,
+    results_path: std::path::PathBuf,
+    output_path: Option<std::path::PathBuf>,
+    open_browser: bool,
+) -> Result<()> {
+    let skill = skill::loader::load_skill(&skill_path)?;
+    let results = benchmark::runner::load_bench_results(&results_path)?;
+    let summary = benchmark::runner::compute_summary(&results);
+
+    // Print summary to stdout
+    let acc_pct = (summary.accuracy * 100.0).round() as u32;
+    println!(
+        "Bench: {} — Accuracy: {}% ({}/{})",
+        skill.frontmatter.name, acc_pct, summary.passed, summary.total
+    );
+    if summary.failed > 0 {
+        println!(
+            "  TP:{} TN:{} FP:{} FN:{}",
+            summary.true_positive,
+            summary.true_negative,
+            summary.false_positive,
+            summary.false_negative
+        );
+        for f in &summary.failures {
+            println!(
+                "  FAIL #{}: expected={} actual={} — {}",
+                f.id,
+                f.expected,
+                f.actual,
+                f.query.chars().take(60).collect::<String>()
+            );
+        }
+    }
+
+    let html_content =
+        html::report::generate_report_html(&skill.frontmatter.name, &results, &summary)?;
+
+    let output = output_path.unwrap_or_else(|| {
+        let filename = format!("skill-tuner-bench-{}.html", skill.frontmatter.name);
+        std::path::PathBuf::from("/tmp").join(filename)
+    });
+
+    std::fs::write(&output, &html_content)?;
+    println!("Bench report: {}", output.display());
+
+    if open_browser {
+        open::that(&output)?;
+    }
+
+    Ok(())
 }
 
 const BUNDLED_SKILL_MD: &str = include_str!("../skills/SKILL.md");

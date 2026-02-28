@@ -11,8 +11,9 @@ description: |
   - "スキルの評価" / "skill evaluation" / "eval set を作って"
   - "スキル一覧" / "list skills" / "インストール済みスキル"
   - "スキルのバリデーション" / "validate skill"
+  - "skill-tune して" / "スキルをチューニング" / "bench"
 
-  This skill provides the workflow for generating eval queries and running skill-tuner commands.
+  This skill provides the workflow for generating eval queries, benchmarking trigger accuracy, and running skill-tuner commands.
 ---
 
 # skill-tuner
@@ -22,9 +23,10 @@ Claude Code スキルの品質を評価・改善するための CLI ツール。
 ## Available Commands
 
 ```bash
-skill-tuner list                              # List installed skills
-skill-tuner validate --skill <path>           # Validate skill structure
-skill-tuner review --skill <path> --evals <json> [--open]  # Generate review HTML
+skill-tuner list                                                      # List installed skills
+skill-tuner validate --skill <path>                                   # Validate skill structure
+skill-tuner review --skill <path> --evals <json> [--open]             # Generate review HTML
+skill-tuner bench --skill <path> --results <json> [--open]            # Generate bench report
 ```
 
 ## Workflow: Eval Set Review
@@ -98,6 +100,59 @@ Tell the user:
 - Where the HTML was generated
 - That they can edit queries in the browser and export the updated eval set
 - **最後に必ず「エクスポートしたら教えてください」と伝える**
+
+## Workflow: Bench (Trigger Accuracy Test)
+
+When the user wants to test/bench/tune a skill, follow ALL steps including the review AND bench:
+
+### Step 1-4: Same as Eval Set Review above
+
+First generate eval queries and run the review. After reporting, continue to Step 5.
+
+### Step 5: Evaluate each query
+
+For each query in the eval set, determine if it **would** trigger the target skill based on the skill's description and trigger phrases. Think carefully:
+- Read the skill's `description` field in the frontmatter
+- Check for keyword matches, semantic similarity, and intent alignment
+- Consider edge cases where wording is ambiguous
+
+Write the bench results as JSON to `/tmp/skill-tuner-bench-<skill-name>.json`:
+
+```json
+{
+  "skill_name": "<skill-name>",
+  "results": [
+    {
+      "id": 1,
+      "query": "the original query text",
+      "should_trigger": true,
+      "actual_trigger": true,
+      "reasoning": "Contains explicit 'codex' keyword matching trigger phrase",
+      "category": "review"
+    }
+  ]
+}
+```
+
+**Judgment rules for `actual_trigger`:**
+- Set `true` if the query matches ANY trigger phrase or clearly falls within the skill's described use cases
+- Set `false` if the query is outside the skill's scope, even if it sounds superficially similar
+- For ambiguous cases, lean toward the expected outcome but note the ambiguity in `reasoning`
+
+### Step 6: Run skill-tuner bench
+
+```bash
+skill-tuner bench --skill <skill_dir> --results /tmp/skill-tuner-bench-<skill-name>.json --open
+```
+
+### Step 7: Report bench results
+
+Tell the user:
+- Accuracy percentage and pass/fail counts
+- Any failures with expected vs actual and reasoning
+- Confusion matrix summary (TP/TN/FP/FN)
+- Where the bench report HTML was generated
+- If accuracy < 100%, suggest specific improvements to the skill's description or trigger phrases
 
 ## Workflow: Quick List
 
