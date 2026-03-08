@@ -22,16 +22,16 @@ pub struct Skill {
     pub path: std::path::PathBuf,
 }
 
-/// Load a skill from its directory by reading and parsing SKILL.md.
+/// スキルディレクトリから `SKILL.md` を読み取り、解析して読み込む。
 ///
-/// The SKILL.md format uses YAML frontmatter delimited by `---`:
+/// `SKILL.md` は `---` で区切られた YAML frontmatter を使う:
 /// ```text
 /// ---
 /// name: skill-name
 /// description: |
-///   Multi-line description...
+///   複数行の説明...
 /// ---
-/// # Body content here
+/// # 本文
 /// ```
 pub fn load_skill(skill_dir: &Path) -> Result<Skill> {
     let skill_md_path = skill_dir.join("SKILL.md");
@@ -48,23 +48,23 @@ pub fn load_skill(skill_dir: &Path) -> Result<Skill> {
     })
 }
 
-/// Split content on `---` delimiters and parse the YAML frontmatter block.
+/// `---` 区切りで本文を分割し、YAML frontmatter を解析する。
 fn parse_frontmatter(content: &str) -> Result<(SkillFrontmatter, String)> {
     let trimmed = content.trim_start();
 
-    // Content must start with "---"
+    // 先頭は `---` で始まっている必要がある
     let rest = trimmed
         .strip_prefix("---")
         .context("SKILL.md must start with '---' (YAML frontmatter delimiter)")?;
 
-    // Find the closing "---"
+    // 閉じ側の `---` を探す
     let closing_pos = rest
         .find("\n---")
         .context("Missing closing '---' for YAML frontmatter")?;
 
     let yaml_str = &rest[..closing_pos];
-    // Body starts after the closing "---" line
-    let after_closing = &rest[closing_pos + 4..]; // skip "\n---"
+    // 本文は閉じ側 `---` 行の後ろから始まる
+    let after_closing = &rest[closing_pos + 4..]; // "\n---" 分をスキップ
     let body = after_closing.trim_start_matches('\n').to_string();
 
     let frontmatter: SkillFrontmatter =

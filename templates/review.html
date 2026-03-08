@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google" content="notranslate">
-  <title>Eval Set Review - {{SKILL_NAME}}</title>
+  <title>Eval Set Review - {{SKILL_NAME_HTML}}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
@@ -466,9 +466,9 @@
 </head>
 <body>
   <div class="container">
-    <h1>Eval Set Review &mdash; {{SKILL_NAME}}</h1>
+    <h1>Eval Set Review &mdash; {{SKILL_NAME_HTML}}</h1>
     <p class="subtitle">Generated at {{GENERATED_AT}}</p>
-    <div class="description">{{SKILL_DESCRIPTION}}</div>
+    <div class="description">{{SKILL_DESCRIPTION_HTML}}</div>
 
     <div class="toolbar">
       <button class="btn btn-primary" onclick="addQuery(true)">+ Add Trigger Query</button>
@@ -492,15 +492,15 @@
     </div>
 
     <div class="footer">
-      skill-tuner eval review &middot; {{SKILL_NAME}}
+      skill-tuner eval review &middot; {{SKILL_NAME_HTML}}
     </div>
   </div>
 
   <script>
     // --- Data Initialization ---
-    const EVAL_DATA = {{EVAL_DATA}};
-    const SKILL_NAME = "{{SKILL_NAME}}";
-    const SKILL_DESCRIPTION = "{{SKILL_DESCRIPTION_JS}}";
+    const EVAL_DATA = {{EVAL_DATA_JSON}};
+    const SKILL_NAME = {{SKILL_NAME_JS}};
+    const SKILL_DESCRIPTION = {{SKILL_DESCRIPTION_JS}};
     const STORAGE_KEY = "skill-tuner-" + SKILL_NAME;
 
     // Category color palette (deterministic mapping)

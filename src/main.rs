@@ -42,7 +42,7 @@ fn cmd_review(
     let eval_set = match evals_path {
         Some(path) => eval::store::load_eval_set(&path)?,
         None => {
-            // Try default location: <skill_dir>/evals/evals.json
+            // 既定の場所: <skill_dir>/evals/evals.json を試す
             let default_path = skill_path.join("evals").join("evals.json");
             if default_path.exists() {
                 eval::store::load_eval_set(&default_path)?
@@ -128,7 +128,7 @@ fn cmd_bench(
     let results = benchmark::runner::load_bench_results(&results_path)?;
     let summary = benchmark::runner::compute_summary(&results);
 
-    // Print summary to stdout
+    // 集計結果を標準出力へ表示
     let acc_pct = (summary.accuracy * 100.0).round() as u32;
     println!(
         "Bench: {} — Accuracy: {}% ({}/{})",
@@ -211,45 +211,58 @@ fn cmd_skill_install(agent: String) -> Result<()> {
 }
 
 fn cmd_list() -> Result<()> {
-    let skills_dir = dirs::home_dir()
-        .ok_or_else(|| anyhow::anyhow!("Cannot determine home directory"))?
-        .join(".claude")
-        .join("skills");
+    let home =
+        dirs::home_dir().ok_or_else(|| anyhow::anyhow!("Cannot determine home directory"))?;
+    let roots = [
+        ("claude", ".claude", home.join(".claude").join("skills")),
+        ("codex", ".codex", home.join(".codex").join("skills")),
+    ];
 
-    if !skills_dir.exists() {
-        println!("No skills directory found at {}", skills_dir.display());
-        return Ok(());
-    }
+    println!("{:<8} {:<24} {:<8} Path", "Agent", "Name", "Evals");
+    println!("{}", "-".repeat(88));
 
-    println!("{:<24} {:<8} Path", "Name", "Evals");
-    println!("{}", "-".repeat(72));
+    let mut found_any = false;
 
-    let mut entries: Vec<_> = std::fs::read_dir(&skills_dir)?
-        .filter_map(|e| e.ok())
-        .filter(|e| e.path().is_dir())
-        .collect();
-    entries.sort_by_key(|e| e.file_name());
-
-    for entry in entries {
-        let path = entry.path();
-        let skill_md = path.join("SKILL.md");
-        if !skill_md.exists() {
+    for (agent_name, agent_dir, skills_dir) in roots {
+        if !skills_dir.exists() {
             continue;
         }
 
-        let name = entry.file_name().to_string_lossy().to_string();
+        let mut entries: Vec<_> = std::fs::read_dir(&skills_dir)?
+            .filter_map(|e| e.ok())
+            .filter(|e| e.path().is_dir())
+            .collect();
+        entries.sort_by_key(|e| e.file_name());
 
-        let evals_dir = path.join("evals");
-        let eval_count = if evals_dir.exists() {
-            std::fs::read_dir(&evals_dir)
-                .map(|rd| rd.filter_map(|e| e.ok()).count())
-                .unwrap_or(0)
-        } else {
-            0
-        };
+        for entry in entries {
+            let path = entry.path();
+            let skill_md = path.join("SKILL.md");
+            if !skill_md.exists() {
+                continue;
+            }
 
-        let display_path = format!("~/.claude/skills/{}/", name);
-        println!("{:<24} {:<8} {}", name, eval_count, display_path);
+            let name = entry.file_name().to_string_lossy().to_string();
+
+            let evals_dir = path.join("evals");
+            let eval_count = if evals_dir.exists() {
+                std::fs::read_dir(&evals_dir)
+                    .map(|rd| rd.filter_map(|e| e.ok()).count())
+                    .unwrap_or(0)
+            } else {
+                0
+            };
+
+            let display_path = format!("~/{}/skills/{}/", agent_dir, name);
+            println!(
+                "{:<8} {:<24} {:<8} {}",
+                agent_name, name, eval_count, display_path
+            );
+            found_any = true;
+        }
+    }
+
+    if !found_any {
+        println!("No installed skills found under ~/.claude/skills or ~/.codex/skills");
     }
 
     Ok(())

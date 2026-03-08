@@ -7,8 +7,10 @@ Claude Code スキルの品質を評価・改善するための Rust CLI ツー�
 - **review** — eval set をインタラクティブに確認・編集できる HTML を生成
 - **validate** — SKILL.md の構造・frontmatter を検証
 - **list** — インストール済みスキル一覧を表示
+- **skill-install** — `claude` / `codex` のスキルディレクトリに `skill-tuner` スキルをインストール
 - **generate** — eval set 自動生成（未実装）
-- **bench** — with/without スキルベンチマーク（未実装）
+- **bench** — ベンチ結果 JSON からサマリー集計と HTML レポートを生成
+- **安全なテンプレート埋め込み** — プレースホルダ置換は1パスで行い、置換値に含まれる `{{...}}` を再展開しない
 
 ## インストール
 
@@ -33,6 +35,13 @@ skill-tuner review --skill ~/.claude/skills/astro-sight --evals path/to/evals.js
 
 # 出力先を指定
 skill-tuner review --skill ~/.claude/skills/astro-sight -o /tmp/review.html
+
+# ベンチ結果 JSON からレポート生成
+skill-tuner bench --skill ~/.claude/skills/astro-sight --results /path/to/bench-results.json --open
+
+# skill-tuner スキルをインストール
+skill-tuner skill-install claude
+skill-tuner skill-install codex
 ```
 
 ## Eval Set JSON フォーマット

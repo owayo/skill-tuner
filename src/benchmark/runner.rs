@@ -103,3 +103,66 @@ pub fn compute_summary(results: &BenchResults) -> BenchSummary {
         failures,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn make_entry(id: u32, should_trigger: bool, actual_trigger: bool) -> BenchEntry {
+        BenchEntry {
+            id,
+            query: format!("q-{id}"),
+            should_trigger,
+            actual_trigger,
+            reasoning: Some(format!("r-{id}")),
+            category: Some("cat".to_string()),
+        }
+    }
+
+    #[test]
+    fn test_compute_summary_confusion_matrix_and_failures() {
+        let results = BenchResults {
+            skill_name: "s".to_string(),
+            results: vec![
+                make_entry(1, true, true),   // 真陽性
+                make_entry(2, false, false), // 真陰性
+                make_entry(3, false, true),  // 偽陽性
+                make_entry(4, true, false),  // 偽陰性
+            ],
+        };
+
+        let summary = compute_summary(&results);
+
+        assert_eq!(summary.total, 4);
+        assert_eq!(summary.passed, 2);
+        assert_eq!(summary.failed, 2);
+        assert_eq!(summary.accuracy, 0.5);
+        assert_eq!(summary.true_positive, 1);
+        assert_eq!(summary.true_negative, 1);
+        assert_eq!(summary.false_positive, 1);
+        assert_eq!(summary.false_negative, 1);
+        assert_eq!(summary.failures.len(), 2);
+        assert_eq!(summary.failures[0].id, 3);
+        assert_eq!(summary.failures[1].id, 4);
+        assert!(!summary.failures[0].expected);
+        assert!(summary.failures[0].actual);
+        assert!(summary.failures[1].expected);
+        assert!(!summary.failures[1].actual);
+    }
+
+    #[test]
+    fn test_compute_summary_empty_results() {
+        let results = BenchResults {
+            skill_name: "s".to_string(),
+            results: vec![],
+        };
+
+        let summary = compute_summary(&results);
+
+        assert_eq!(summary.total, 0);
+        assert_eq!(summary.passed, 0);
+        assert_eq!(summary.failed, 0);
+        assert_eq!(summary.accuracy, 0.0);
+        assert!(summary.failures.is_empty());
+    }
+}

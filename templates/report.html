@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google" content="notranslate">
-  <title>Bench Report - {{SKILL_NAME}}</title>
+  <title>Bench Report - {{SKILL_NAME_HTML}}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
@@ -59,7 +59,7 @@
 </head>
 <body>
   <div class="container">
-    <h1>Bench Report &mdash; {{SKILL_NAME}}</h1>
+    <h1>Bench Report &mdash; {{SKILL_NAME_HTML}}</h1>
     <p class="subtitle">Generated at {{GENERATED_AT}}</p>
 
     <div id="scoreSection" class="score-section"></div>
@@ -68,13 +68,13 @@
     <div id="resultsSection" class="results-section"></div>
 
     <div class="footer">
-      skill-tuner bench report &middot; {{SKILL_NAME}}
+      skill-tuner bench report &middot; {{SKILL_NAME_HTML}}
     </div>
   </div>
 
   <script>
-    var RESULTS = {{RESULTS_DATA}};
-    var SUMMARY = {{SUMMARY_DATA}};
+    var RESULTS = {{RESULTS_DATA_JSON}};
+    var SUMMARY = {{SUMMARY_DATA_JSON}};
 
     function escapeHtml(s) {
       var d = document.createElement('div');

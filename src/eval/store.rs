@@ -34,14 +34,14 @@ pub fn load_eval_set(path: &Path) -> Result<EvalSet> {
         .as_object()
         .with_context(|| "Eval set JSON must be an object")?;
 
-    // Detect format: standard has "queries", legacy has "evals"
+    // 形式判定: 標準形式は "queries"、旧形式は "evals"
     if obj.contains_key("queries") {
-        // Standard format: deserialize directly
+        // 標準形式: そのままデシリアライズ
         let eval_set: EvalSet = serde_json::from_value(raw)
             .with_context(|| "Failed to parse standard eval set format")?;
         Ok(eval_set)
     } else if obj.contains_key("evals") {
-        // Legacy format: manually convert
+        // 旧形式: 手動で標準形式へ変換
         let skill_name = obj
             .get("skill_name")
             .and_then(|v| v.as_str())
@@ -73,11 +73,12 @@ pub fn load_eval_set(path: &Path) -> Result<EvalSet> {
                 .and_then(|v| v.as_str())
                 .with_context(|| format!("Eval entry {} missing 'prompt' field", i))?;
 
-            let id = entry_obj
-                .get("id")
-                .and_then(|v| v.as_u64())
-                .map(|v| v as u32)
-                .unwrap_or((i + 1) as u32);
+            let id = match entry_obj.get("id").and_then(|v| v.as_u64()) {
+                Some(v) => u32::try_from(v).with_context(|| {
+                    format!("Eval entry {} has id {} which exceeds u32::MAX", i, v)
+                })?,
+                None => (i + 1) as u32,
+            };
 
             let category = entry_obj
                 .get("category")
@@ -91,7 +92,7 @@ pub fn load_eval_set(path: &Path) -> Result<EvalSet> {
             queries.push(Query {
                 id,
                 query: prompt.to_string(),
-                should_trigger: true, // Legacy format has no should_trigger; default to true
+                should_trigger: true, // 旧形式に should_trigger はないため true を既定値にする
                 category,
                 notes,
             });
@@ -125,4 +126,97 @@ pub fn save_eval_set(eval_set: &EvalSet, path: &Path) -> Result<()> {
         .with_context(|| format!("Failed to write eval set file: {}", path.display()))?;
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    fn write_temp_json(content: &str) -> std::path::PathBuf {
+        let ts = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let path = std::env::temp_dir().join(format!("skill-tuner-eval-store-test-{ts}.json"));
+        std::fs::write(&path, content).unwrap();
+        path
+    }
+
+    #[test]
+    fn test_load_eval_set_legacy_id_overflow_returns_error() {
+        let path = write_temp_json(
+            r#"{
+  "skill_name": "test-skill",
+  "evals": [
+    { "id": 4294967296, "prompt": "overflow id" }
+  ]
+}"#,
+        );
+
+        let result = load_eval_set(&path);
+        std::fs::remove_file(&path).unwrap();
+
+        assert!(result.is_err());
+        let err = format!("{:?}", result.err().unwrap());
+        assert!(err.contains("exceeds u32::MAX"));
+    }
+
+    #[test]
+    fn test_load_eval_set_standard_format() {
+        let path = write_temp_json(
+            r#"{
+  "skill_name": "test-skill",
+  "description": "Test",
+  "version": "1.0",
+  "queries": [
+    { "id": 1, "query": "hello", "should_trigger": true },
+    { "id": 2, "query": "bye", "should_trigger": false, "category": "negative", "notes": "note" }
+  ]
+}"#,
+        );
+
+        let result = load_eval_set(&path).unwrap();
+        std::fs::remove_file(&path).unwrap();
+
+        assert_eq!(result.skill_name, "test-skill");
+        assert_eq!(result.description.as_deref(), Some("Test"));
+        assert_eq!(result.version.as_deref(), Some("1.0"));
+        assert_eq!(result.queries.len(), 2);
+        assert_eq!(result.queries[0].query, "hello");
+        assert!(result.queries[0].should_trigger);
+        assert!(!result.queries[1].should_trigger);
+        assert_eq!(result.queries[1].category.as_deref(), Some("negative"));
+        assert_eq!(result.queries[1].notes.as_deref(), Some("note"));
+    }
+
+    #[test]
+    fn test_load_eval_set_unrecognized_format() {
+        let path = write_temp_json(r#"{ "skill_name": "test", "unknown_field": [] }"#);
+        let result = load_eval_set(&path);
+        std::fs::remove_file(&path).unwrap();
+        assert!(result.is_err());
+        let err = format!("{:?}", result.err().unwrap());
+        assert!(err.contains("Unrecognized eval set format"));
+    }
+
+    #[test]
+    fn test_load_eval_set_legacy_without_id_assigns_sequential_id() {
+        let path = write_temp_json(
+            r#"{
+  "skill_name": "test-skill",
+  "evals": [
+    { "prompt": "first" },
+    { "prompt": "second" }
+  ]
+}"#,
+        );
+
+        let result = load_eval_set(&path).unwrap();
+        std::fs::remove_file(&path).unwrap();
+
+        assert_eq!(result.queries.len(), 2);
+        assert_eq!(result.queries[0].id, 1);
+        assert_eq!(result.queries[1].id, 2);
+    }
 }
